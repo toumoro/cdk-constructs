@@ -19,7 +19,24 @@ import {
   TmPhpFpmContainerOptions,
   TmSharedVolume,
 } from '../../containers/ecs/ecs-base-pattern';
+import { TmPhpFpmDashboard } from '../../containers/ecs/php-fpm-dashboard';
+import { PHP_FPM_METRICS_DEFAULTS } from '../../containers/ecs/php-fpm-metrics';
 import { importSecurityGroup, importVpc, originCustomHeaderValue, publishParameter, readParameter } from '../common/references';
+
+/**
+ * The `pm.max_children` tm-php-fpm computes at startup from its environment
+ * (`configure_workers_dynamically` in its configure.sh). php-fpm's status page
+ * doesn't report the limit, so the metrics collector is given this copy:
+ * keep both in step.
+ */
+function tmPhpFpmMaxChildren(environment: { [variable: string]: string }): number {
+  const number = (variable: string, fallback: number) => {
+    const value = parseInt(environment[variable] ?? '', 10);
+    return Number.isNaN(value) ? fallback : value;
+  };
+  const available = number('TM_PHP_FPM_TOTAL_RAM_MB', 1024) - number('TM_PHP_FPM_RESERVED_RAM', 150);
+  return Math.max(2, Math.floor((available > 0 ? available : 50) / number('TM_PHP_FPM_RAM_PER_WORKER_MB', 30)));
+}
 
 /**
  * A field of a Secrets Manager secret passed to the containers.
@@ -304,6 +321,34 @@ export interface TmEcsStackProps extends cdk.StackProps {
    * @default ['/usr/local/bin/deployment-hook.sh']
    */
   readonly deploymentHookCommand?: string[];
+
+  /**
+   * Publishes the php-fpm pool status as CloudWatch metrics (namespace
+   * `TM/PhpFpm`, dimension `Service` = the stack name) from a small
+   * `php-fpm-metrics` container, and creates a dashboard. The collector's CPU
+   * and memory are taken from the php-fpm container's share. Ignored by the
+   * SINGLE topology.
+   *
+   * @default false
+   */
+  readonly phpFpmMetrics?: boolean;
+
+  /**
+   * Memory budgeted per php-fpm worker, in MB: tm-php-fpm divides the
+   * container memory, minus the reserve, by this value to get
+   * `pm.max_children` (`TM_PHP_FPM_RAM_PER_WORKER_MB`).
+   *
+   * @default - the image default (30)
+   */
+  readonly phpFpmRamPerWorkerMb?: number;
+
+  /**
+   * Memory kept out of the worker budget, in MB, for the php-fpm master and
+   * OPcache (`TM_PHP_FPM_RESERVED_RAM`).
+   *
+   * @default - the image default (150)
+   */
+  readonly phpFpmReservedRamMb?: number;
 }
 
 /**
@@ -473,6 +518,13 @@ export class TmEcsStack extends cdk.Stack {
       this.service.taskDefinition.defaultContainer!.addEnvironment(variable, value);
     }
 
+    if (this.service.phpFpmMetricsContainer) {
+      new TmPhpFpmDashboard(this, 'PhpFpmDashboard', {
+        dashboardName: `PhpFpm-${this.stackName}`,
+        serviceDimension: this.stackName,
+      });
+    }
+
     this.service.taskDefinition.addToExecutionRolePolicy(new iam.PolicyStatement({
       effect: iam.Effect.ALLOW,
       actions: [
@@ -564,19 +616,35 @@ export class TmEcsStack extends cdk.Stack {
     }
     const webCpu = Math.floor(cpu * 0.25);
     const webMemoryLimitMiB = Math.floor(memoryLimitMiB * 0.20);
-    const fpmMemoryLimitMiB = memoryLimitMiB - webMemoryLimitMiB;
+    // The metrics collector, when enabled, is carved out of php-fpm's share.
+    const metricsCpu = props.phpFpmMetrics ? PHP_FPM_METRICS_DEFAULTS.cpu : 0;
+    const metricsMemoryLimitMiB = props.phpFpmMetrics ? PHP_FPM_METRICS_DEFAULTS.memoryLimitMiB : 0;
+    const fpmMemoryLimitMiB = memoryLimitMiB - webMemoryLimitMiB - metricsMemoryLimitMiB;
+
+    // tm-php-fpm sizes its worker pool from these values.
+    const poolEnvironment: { [variable: string]: string } = {
+      ...props.environment,
+      TM_PHP_FPM_TOTAL_RAM_MB: String(fpmMemoryLimitMiB),
+      ...(props.phpFpmRamPerWorkerMb ? { TM_PHP_FPM_RAM_PER_WORKER_MB: String(props.phpFpmRamPerWorkerMb) } : {}),
+      ...(props.phpFpmReservedRamMb !== undefined ? { TM_PHP_FPM_RESERVED_RAM: String(props.phpFpmReservedRamMb) } : {}),
+    };
 
     const phpFpmContainer: TmPhpFpmContainerOptions = {
       buildContextPath: props.buildContextPath,
       buildDockerfile: props.phpFpmDockerfile,
       buildTarget: props.phpFpmBuildTarget,
-      cpu: cpu - webCpu,
+      cpu: cpu - webCpu - metricsCpu,
       memoryLimitMiB: fpmMemoryLimitMiB,
-      environment: {
-        ...props.environment,
-        // tm-php-fpm sizes its worker pool from this value.
-        TM_PHP_FPM_TOTAL_RAM_MB: String(fpmMemoryLimitMiB),
-      },
+      environment: poolEnvironment,
+      metrics: props.phpFpmMetrics
+        ? {
+          serviceDimension: this.stackName,
+          // Only tm-php-fpm's sizing is known: no PoolUtilization elsewhere.
+          maxChildren: props.containerTopology === ContainerTopology.APACHE_PHP_FPM
+            ? tmPhpFpmMaxChildren(poolEnvironment)
+            : undefined,
+        }
+        : undefined,
     };
 
     if (props.containerTopology !== ContainerTopology.APACHE_PHP_FPM) {
