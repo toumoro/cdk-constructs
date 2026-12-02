@@ -269,6 +269,7 @@ Any object.
 | <code><a href="#tm-cdk-constructs.TmApplicationLoadBalancedFargateService.property.efsFileSystems">efsFileSystems</a></code> | <code>aws-cdk-lib.aws_efs.FileSystem[]</code> | The EFS file systems created for `efsVolumes`. |
 | <code><a href="#tm-cdk-constructs.TmApplicationLoadBalancedFargateService.property.scalableTaskCount">scalableTaskCount</a></code> | <code>aws-cdk-lib.aws_ecs.ScalableTaskCount</code> | The scalable attribute representing the task count of the service. |
 | <code><a href="#tm-cdk-constructs.TmApplicationLoadBalancedFargateService.property.phpFpmContainer">phpFpmContainer</a></code> | <code>aws-cdk-lib.aws_ecs.ContainerDefinition</code> | The php-fpm container, when `phpFpmContainer` is set. |
+| <code><a href="#tm-cdk-constructs.TmApplicationLoadBalancedFargateService.property.phpFpmMetricsContainer">phpFpmMetricsContainer</a></code> | <code>aws-cdk-lib.aws_ecs.ContainerDefinition</code> | The container publishing the php-fpm pool metrics, when `phpFpmContainer.metrics` is set. |
 
 ---
 
@@ -445,6 +446,18 @@ public readonly phpFpmContainer: ContainerDefinition;
 - *Type:* aws-cdk-lib.aws_ecs.ContainerDefinition
 
 The php-fpm container, when `phpFpmContainer` is set.
+
+---
+
+##### `phpFpmMetricsContainer`<sup>Optional</sup> <a name="phpFpmMetricsContainer" id="tm-cdk-constructs.TmApplicationLoadBalancedFargateService.property.phpFpmMetricsContainer"></a>
+
+```typescript
+public readonly phpFpmMetricsContainer: ContainerDefinition;
+```
+
+- *Type:* aws-cdk-lib.aws_ecs.ContainerDefinition
+
+The container publishing the php-fpm pool metrics, when `phpFpmContainer.metrics` is set.
 
 ---
 
@@ -8827,6 +8840,343 @@ The tree node.
 
 ---
 
+
+### TmPhpFpmDashboard <a name="TmPhpFpmDashboard" id="tm-cdk-constructs.TmPhpFpmDashboard"></a>
+
+A dashboard of the php-fpm pool metrics published by the collector container (`TmPhpFpmMetricsOptions`): what is needed to size the pool and to choose a scaling target.
+
+#### Initializers <a name="Initializers" id="tm-cdk-constructs.TmPhpFpmDashboard.Initializer"></a>
+
+```typescript
+import { TmPhpFpmDashboard } from 'tm-cdk-constructs'
+
+new TmPhpFpmDashboard(scope: Construct, id: string, props: TmPhpFpmDashboardProps)
+```
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.Initializer.parameter.scope">scope</a></code> | <code>constructs.Construct</code> | *No description.* |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.Initializer.parameter.id">id</a></code> | <code>string</code> | *No description.* |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.Initializer.parameter.props">props</a></code> | <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps">TmPhpFpmDashboardProps</a></code> | *No description.* |
+
+---
+
+##### `scope`<sup>Required</sup> <a name="scope" id="tm-cdk-constructs.TmPhpFpmDashboard.Initializer.parameter.scope"></a>
+
+- *Type:* constructs.Construct
+
+---
+
+##### `id`<sup>Required</sup> <a name="id" id="tm-cdk-constructs.TmPhpFpmDashboard.Initializer.parameter.id"></a>
+
+- *Type:* string
+
+---
+
+##### `props`<sup>Required</sup> <a name="props" id="tm-cdk-constructs.TmPhpFpmDashboard.Initializer.parameter.props"></a>
+
+- *Type:* <a href="#tm-cdk-constructs.TmPhpFpmDashboardProps">TmPhpFpmDashboardProps</a>
+
+---
+
+#### Methods <a name="Methods" id="Methods"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.toString">toString</a></code> | Returns a string representation of this construct. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.with">with</a></code> | Applies one or more mixins to this construct. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.applyCrossStackReferenceStrength">applyCrossStackReferenceStrength</a></code> | Override the cross-stack reference strength for this resource. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.applyRemovalPolicy">applyRemovalPolicy</a></code> | Apply the given removal policy to this resource. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.addVariable">addVariable</a></code> | Add a variable to the dashboard. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.addWidgets">addWidgets</a></code> | Add a widget to the dashboard. |
+
+---
+
+##### `toString` <a name="toString" id="tm-cdk-constructs.TmPhpFpmDashboard.toString"></a>
+
+```typescript
+public toString(): string
+```
+
+Returns a string representation of this construct.
+
+##### `with` <a name="with" id="tm-cdk-constructs.TmPhpFpmDashboard.with"></a>
+
+```typescript
+public with(mixins: ...IMixin[]): IConstruct
+```
+
+Applies one or more mixins to this construct.
+
+Mixins are applied in order. The list of constructs is captured at the
+start of the call, so constructs added by a mixin will not be visited.
+Use multiple `with()` calls if subsequent mixins should apply to added
+constructs.
+
+###### `mixins`<sup>Required</sup> <a name="mixins" id="tm-cdk-constructs.TmPhpFpmDashboard.with.parameter.mixins"></a>
+
+- *Type:* ...constructs.IMixin[]
+
+---
+
+##### `applyCrossStackReferenceStrength` <a name="applyCrossStackReferenceStrength" id="tm-cdk-constructs.TmPhpFpmDashboard.applyCrossStackReferenceStrength"></a>
+
+```typescript
+public applyCrossStackReferenceStrength(strength: ReferenceStrength): void
+```
+
+Override the cross-stack reference strength for this resource.
+
+When set, any cross-stack reference to this resource will use the specified
+mechanism instead of the global default determined by the
+`@aws-cdk/core:defaultCrossStackReferences` context key. This is useful for
+selectively weakening specific references to avoid the "deadly embrace" problem
+without changing the app-wide default.
+
+###### `strength`<sup>Required</sup> <a name="strength" id="tm-cdk-constructs.TmPhpFpmDashboard.applyCrossStackReferenceStrength.parameter.strength"></a>
+
+- *Type:* aws-cdk-lib.ReferenceStrength
+
+The reference strength to use for this resource.
+
+---
+
+##### `applyRemovalPolicy` <a name="applyRemovalPolicy" id="tm-cdk-constructs.TmPhpFpmDashboard.applyRemovalPolicy"></a>
+
+```typescript
+public applyRemovalPolicy(policy: RemovalPolicy): void
+```
+
+Apply the given removal policy to this resource.
+
+The Removal Policy controls what happens to this resource when it stops
+being managed by CloudFormation, either because you've removed it from the
+CDK application or because you've made a change that requires the resource
+to be replaced.
+
+The resource can be deleted (`RemovalPolicy.DESTROY`), or left in your AWS
+account for data recovery and cleanup later (`RemovalPolicy.RETAIN`).
+
+###### `policy`<sup>Required</sup> <a name="policy" id="tm-cdk-constructs.TmPhpFpmDashboard.applyRemovalPolicy.parameter.policy"></a>
+
+- *Type:* aws-cdk-lib.RemovalPolicy
+
+---
+
+##### `addVariable` <a name="addVariable" id="tm-cdk-constructs.TmPhpFpmDashboard.addVariable"></a>
+
+```typescript
+public addVariable(variable: IVariable): void
+```
+
+Add a variable to the dashboard.
+
+> [https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_dashboard_variables.html](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_dashboard_variables.html)
+
+###### `variable`<sup>Required</sup> <a name="variable" id="tm-cdk-constructs.TmPhpFpmDashboard.addVariable.parameter.variable"></a>
+
+- *Type:* aws-cdk-lib.aws_cloudwatch.IVariable
+
+---
+
+##### `addWidgets` <a name="addWidgets" id="tm-cdk-constructs.TmPhpFpmDashboard.addWidgets"></a>
+
+```typescript
+public addWidgets(widgets: ...IWidget[]): void
+```
+
+Add a widget to the dashboard.
+
+Widgets given in multiple calls to add() will be laid out stacked on
+top of each other.
+
+Multiple widgets added in the same call to add() will be laid out next
+to each other. **However**, keep in mind that CloudWatch will vertically
+compact your dashboard. That means that if there is unused space
+above a widget, it will be shifted upwards as far as possible to fill
+that space. Add empty `TextWidget`s as a spacer in the row above
+your widgets you need to keep multiple side-by-side widgets
+consistently spaced.
+
+###### `widgets`<sup>Required</sup> <a name="widgets" id="tm-cdk-constructs.TmPhpFpmDashboard.addWidgets.parameter.widgets"></a>
+
+- *Type:* ...aws-cdk-lib.aws_cloudwatch.IWidget[]
+
+---
+
+#### Static Functions <a name="Static Functions" id="Static Functions"></a>
+
+| **Name** | **Description** |
+| --- | --- |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.isConstruct">isConstruct</a></code> | Checks if `x` is a construct. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.isOwnedResource">isOwnedResource</a></code> | Returns true if the construct was created by CDK, and false otherwise. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.isResource">isResource</a></code> | Check whether the given construct is a Resource. |
+
+---
+
+##### `isConstruct` <a name="isConstruct" id="tm-cdk-constructs.TmPhpFpmDashboard.isConstruct"></a>
+
+```typescript
+import { TmPhpFpmDashboard } from 'tm-cdk-constructs'
+
+TmPhpFpmDashboard.isConstruct(x: any)
+```
+
+Checks if `x` is a construct.
+
+Use this method instead of `instanceof` to properly detect `Construct`
+instances, even when the construct library is symlinked.
+
+Explanation: in JavaScript, multiple copies of the `constructs` library on
+disk are seen as independent, completely different libraries. As a
+consequence, the class `Construct` in each copy of the `constructs` library
+is seen as a different class, and an instance of one class will not test as
+`instanceof` the other class. `npm install` will not create installations
+like this, but users may manually symlink construct libraries together or
+use a monorepo tool: in those cases, multiple copies of the `constructs`
+library can be accidentally installed, and `instanceof` will behave
+unpredictably. It is safest to avoid using `instanceof`, and using
+this type-testing method instead.
+
+###### `x`<sup>Required</sup> <a name="x" id="tm-cdk-constructs.TmPhpFpmDashboard.isConstruct.parameter.x"></a>
+
+- *Type:* any
+
+Any object.
+
+---
+
+##### `isOwnedResource` <a name="isOwnedResource" id="tm-cdk-constructs.TmPhpFpmDashboard.isOwnedResource"></a>
+
+```typescript
+import { TmPhpFpmDashboard } from 'tm-cdk-constructs'
+
+TmPhpFpmDashboard.isOwnedResource(construct: IConstruct)
+```
+
+Returns true if the construct was created by CDK, and false otherwise.
+
+###### `construct`<sup>Required</sup> <a name="construct" id="tm-cdk-constructs.TmPhpFpmDashboard.isOwnedResource.parameter.construct"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+##### `isResource` <a name="isResource" id="tm-cdk-constructs.TmPhpFpmDashboard.isResource"></a>
+
+```typescript
+import { TmPhpFpmDashboard } from 'tm-cdk-constructs'
+
+TmPhpFpmDashboard.isResource(construct: IConstruct)
+```
+
+Check whether the given construct is a Resource.
+
+###### `construct`<sup>Required</sup> <a name="construct" id="tm-cdk-constructs.TmPhpFpmDashboard.isResource.parameter.construct"></a>
+
+- *Type:* constructs.IConstruct
+
+---
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.property.node">node</a></code> | <code>constructs.Node</code> | The tree node. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.property.env">env</a></code> | <code>aws-cdk-lib.interfaces.ResourceEnvironment</code> | The environment this resource belongs to. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.property.stack">stack</a></code> | <code>aws-cdk-lib.Stack</code> | The stack in which this resource is defined. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.property.dashboardArn">dashboardArn</a></code> | <code>string</code> | ARN of this dashboard. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.property.dashboardName">dashboardName</a></code> | <code>string</code> | The name of this dashboard. |
+
+---
+
+##### `node`<sup>Required</sup> <a name="node" id="tm-cdk-constructs.TmPhpFpmDashboard.property.node"></a>
+
+```typescript
+public readonly node: Node;
+```
+
+- *Type:* constructs.Node
+
+The tree node.
+
+---
+
+##### `env`<sup>Required</sup> <a name="env" id="tm-cdk-constructs.TmPhpFpmDashboard.property.env"></a>
+
+```typescript
+public readonly env: ResourceEnvironment;
+```
+
+- *Type:* aws-cdk-lib.interfaces.ResourceEnvironment
+
+The environment this resource belongs to.
+
+For resources that are created and managed in a Stack (those created by
+creating new class instances like `new Role()`, `new Bucket()`, etc.), this
+is always the same as the environment of the stack they belong to.
+
+For referenced resources (those obtained from referencing methods like
+`Role.fromRoleArn()`, `Bucket.fromBucketName()`, etc.), they might be
+different than the stack they were imported into.
+
+---
+
+##### `stack`<sup>Required</sup> <a name="stack" id="tm-cdk-constructs.TmPhpFpmDashboard.property.stack"></a>
+
+```typescript
+public readonly stack: Stack;
+```
+
+- *Type:* aws-cdk-lib.Stack
+
+The stack in which this resource is defined.
+
+---
+
+##### `dashboardArn`<sup>Required</sup> <a name="dashboardArn" id="tm-cdk-constructs.TmPhpFpmDashboard.property.dashboardArn"></a>
+
+```typescript
+public readonly dashboardArn: string;
+```
+
+- *Type:* string
+
+ARN of this dashboard.
+
+---
+
+##### `dashboardName`<sup>Required</sup> <a name="dashboardName" id="tm-cdk-constructs.TmPhpFpmDashboard.property.dashboardName"></a>
+
+```typescript
+public readonly dashboardName: string;
+```
+
+- *Type:* string
+
+The name of this dashboard.
+
+---
+
+#### Constants <a name="Constants" id="Constants"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboard.property.PROPERTY_INJECTION_ID">PROPERTY_INJECTION_ID</a></code> | <code>string</code> | Uniquely identifies this class. |
+
+---
+
+##### `PROPERTY_INJECTION_ID`<sup>Required</sup> <a name="PROPERTY_INJECTION_ID" id="tm-cdk-constructs.TmPhpFpmDashboard.property.PROPERTY_INJECTION_ID"></a>
+
+```typescript
+public readonly PROPERTY_INJECTION_ID: string;
+```
+
+- *Type:* string
+
+Uniquely identifies this class.
+
+---
 
 ### TmPipeline <a name="TmPipeline" id="tm-cdk-constructs.TmPipeline"></a>
 
@@ -20443,7 +20793,7 @@ Optional paths are restricted to IP ranges. Anonymous IPs are counted only, but
 hosting-provider IPs (except Site24x7 monitoring) get a challenge on pages.
 Solr searches (`tx_solr`) are rate limited per IP, and facet filters
 challenged.
-The body rules of the common, SQL injection and PHP sets only count; the
+The body and query string size rules of the common, SQL injection and PHP sets only count; the
 TYPO3 rules, from sqnim's TYPO3Overrider, block their matches except where
 TYPO3 legitimately posts such bodies. Must be deployed in us-east-1. The ARN
 is published in SSM in the application region.
@@ -22664,6 +23014,9 @@ const ecsSettings: EcsSettings = { ... }
 | <code><a href="#tm-cdk-constructs.EcsSettings.property.minTaskCount">minTaskCount</a></code> | <code>number</code> | Autoscaling lower bound. |
 | <code><a href="#tm-cdk-constructs.EcsSettings.property.phpFpmBuildTarget">phpFpmBuildTarget</a></code> | <code>string</code> | Docker build target stage of the `php-fpm` container. |
 | <code><a href="#tm-cdk-constructs.EcsSettings.property.phpFpmDockerfile">phpFpmDockerfile</a></code> | <code>string</code> | Dockerfile of the `php-fpm` container, relative to the build context. |
+| <code><a href="#tm-cdk-constructs.EcsSettings.property.phpFpmMetrics">phpFpmMetrics</a></code> | <code>boolean</code> | Publishes the php-fpm pool status as CloudWatch metrics (namespace `TM/PhpFpm`, dimension `Service` = the ECS stack name) from a small `php-fpm-metrics` container, and creates a dashboard. |
+| <code><a href="#tm-cdk-constructs.EcsSettings.property.phpFpmRamPerWorkerMb">phpFpmRamPerWorkerMb</a></code> | <code>number</code> | Memory budgeted per php-fpm worker, in MB: tm-php-fpm divides the container memory, minus the reserve, by this value to get `pm.max_children` (`TM_PHP_FPM_RAM_PER_WORKER_MB`). |
+| <code><a href="#tm-cdk-constructs.EcsSettings.property.phpFpmReservedRamMb">phpFpmReservedRamMb</a></code> | <code>number</code> | Memory kept out of the worker budget, in MB, for the php-fpm master and OPcache (`TM_PHP_FPM_RESERVED_RAM`). |
 | <code><a href="#tm-cdk-constructs.EcsSettings.property.scheduledTasksCommand">scheduledTasksCommand</a></code> | <code>string</code> | Command of the scheduled task (every minute). |
 | <code><a href="#tm-cdk-constructs.EcsSettings.property.secretsFromSecretsManager">secretsFromSecretsManager</a></code> | <code>{[ key: string ]: <a href="#tm-cdk-constructs.TmSecretField">TmSecretField</a>}</code> | Variables read from Secrets Manager secret fields, as `{ VARIABLE: { secretArnParameterName, field } }`. |
 | <code><a href="#tm-cdk-constructs.EcsSettings.property.secretsFromSsmParameterStore">secretsFromSsmParameterStore</a></code> | <code>string[]</code> | Hand-made SecureString parameters passed to the containers, by variable name. |
@@ -22926,6 +23279,49 @@ public readonly phpFpmDockerfile: string;
 Dockerfile of the `php-fpm` container, relative to the build context.
 
 Ignored with the SINGLE topology.
+
+---
+
+##### `phpFpmMetrics`<sup>Optional</sup> <a name="phpFpmMetrics" id="tm-cdk-constructs.EcsSettings.property.phpFpmMetrics"></a>
+
+```typescript
+public readonly phpFpmMetrics: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Publishes the php-fpm pool status as CloudWatch metrics (namespace `TM/PhpFpm`, dimension `Service` = the ECS stack name) from a small `php-fpm-metrics` container, and creates a dashboard.
+
+The collector's CPU
+and memory are taken from the php-fpm container's share. Ignored by the
+SINGLE topology.
+
+---
+
+##### `phpFpmRamPerWorkerMb`<sup>Optional</sup> <a name="phpFpmRamPerWorkerMb" id="tm-cdk-constructs.EcsSettings.property.phpFpmRamPerWorkerMb"></a>
+
+```typescript
+public readonly phpFpmRamPerWorkerMb: number;
+```
+
+- *Type:* number
+- *Default:* the image default (30)
+
+Memory budgeted per php-fpm worker, in MB: tm-php-fpm divides the container memory, minus the reserve, by this value to get `pm.max_children` (`TM_PHP_FPM_RAM_PER_WORKER_MB`).
+
+---
+
+##### `phpFpmReservedRamMb`<sup>Optional</sup> <a name="phpFpmReservedRamMb" id="tm-cdk-constructs.EcsSettings.property.phpFpmReservedRamMb"></a>
+
+```typescript
+public readonly phpFpmReservedRamMb: number;
+```
+
+- *Type:* number
+- *Default:* the image default (150)
+
+Memory kept out of the worker budget, in MB, for the php-fpm master and OPcache (`TM_PHP_FPM_RESERVED_RAM`).
 
 ---
 
@@ -27682,6 +28078,9 @@ const tmEcsStackProps: TmEcsStackProps = { ... }
 | <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.minTaskCount">minTaskCount</a></code> | <code>number</code> | Autoscaling lower bound. |
 | <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.phpFpmBuildTarget">phpFpmBuildTarget</a></code> | <code>string</code> | Docker build target stage of the `php-fpm` container. |
 | <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.phpFpmDockerfile">phpFpmDockerfile</a></code> | <code>string</code> | Dockerfile of the `php-fpm` container. |
+| <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.phpFpmMetrics">phpFpmMetrics</a></code> | <code>boolean</code> | Publishes the php-fpm pool status as CloudWatch metrics (namespace `TM/PhpFpm`, dimension `Service` = the stack name) from a small `php-fpm-metrics` container, and creates a dashboard. |
+| <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.phpFpmRamPerWorkerMb">phpFpmRamPerWorkerMb</a></code> | <code>number</code> | Memory budgeted per php-fpm worker, in MB: tm-php-fpm divides the container memory, minus the reserve, by this value to get `pm.max_children` (`TM_PHP_FPM_RAM_PER_WORKER_MB`). |
+| <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.phpFpmReservedRamMb">phpFpmReservedRamMb</a></code> | <code>number</code> | Memory kept out of the worker budget, in MB, for the php-fpm master and OPcache (`TM_PHP_FPM_RESERVED_RAM`). |
 | <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.scheduledTasksCommand">scheduledTasksCommand</a></code> | <code>string</code> | Command of the scheduled task (every minute). |
 | <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.secretsFromSecretsManager">secretsFromSecretsManager</a></code> | <code>{[ key: string ]: <a href="#tm-cdk-constructs.TmSecretField">TmSecretField</a>}</code> | Variables read from Secrets Manager secret fields. |
 | <code><a href="#tm-cdk-constructs.TmEcsStackProps.property.secretsFromSsmParameterStore">secretsFromSsmParameterStore</a></code> | <code>string[]</code> | Variables read from `/applications/<applicationName>/secrets/<NAME>`. |
@@ -28277,6 +28676,49 @@ Required unless the topology is SINGLE.
 
 ---
 
+##### `phpFpmMetrics`<sup>Optional</sup> <a name="phpFpmMetrics" id="tm-cdk-constructs.TmEcsStackProps.property.phpFpmMetrics"></a>
+
+```typescript
+public readonly phpFpmMetrics: boolean;
+```
+
+- *Type:* boolean
+- *Default:* false
+
+Publishes the php-fpm pool status as CloudWatch metrics (namespace `TM/PhpFpm`, dimension `Service` = the stack name) from a small `php-fpm-metrics` container, and creates a dashboard.
+
+The collector's CPU
+and memory are taken from the php-fpm container's share. Ignored by the
+SINGLE topology.
+
+---
+
+##### `phpFpmRamPerWorkerMb`<sup>Optional</sup> <a name="phpFpmRamPerWorkerMb" id="tm-cdk-constructs.TmEcsStackProps.property.phpFpmRamPerWorkerMb"></a>
+
+```typescript
+public readonly phpFpmRamPerWorkerMb: number;
+```
+
+- *Type:* number
+- *Default:* the image default (30)
+
+Memory budgeted per php-fpm worker, in MB: tm-php-fpm divides the container memory, minus the reserve, by this value to get `pm.max_children` (`TM_PHP_FPM_RAM_PER_WORKER_MB`).
+
+---
+
+##### `phpFpmReservedRamMb`<sup>Optional</sup> <a name="phpFpmReservedRamMb" id="tm-cdk-constructs.TmEcsStackProps.property.phpFpmReservedRamMb"></a>
+
+```typescript
+public readonly phpFpmReservedRamMb: number;
+```
+
+- *Type:* number
+- *Default:* the image default (150)
+
+Memory kept out of the worker budget, in MB, for the php-fpm master and OPcache (`TM_PHP_FPM_RESERVED_RAM`).
+
+---
+
 ##### `scheduledTasksCommand`<sup>Optional</sup> <a name="scheduledTasksCommand" id="tm-cdk-constructs.TmEcsStackProps.property.scheduledTasksCommand"></a>
 
 ```typescript
@@ -28457,6 +28899,7 @@ const tmPhpFpmContainerOptions: TmPhpFpmContainerOptions = { ... }
 | <code><a href="#tm-cdk-constructs.TmPhpFpmContainerOptions.property.cpu">cpu</a></code> | <code>number</code> | CPU units reserved for the container. |
 | <code><a href="#tm-cdk-constructs.TmPhpFpmContainerOptions.property.environment">environment</a></code> | <code>{[ key: string ]: string}</code> | Plain environment variables. |
 | <code><a href="#tm-cdk-constructs.TmPhpFpmContainerOptions.property.memoryLimitMiB">memoryLimitMiB</a></code> | <code>number</code> | Hard memory limit of the container, in MiB. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmContainerOptions.property.metrics">metrics</a></code> | <code><a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions">TmPhpFpmMetricsOptions</a></code> | Publishes the pool status (workers, listen queue, memory per worker) as CloudWatch metrics, from a `php-fpm-metrics` container running the same image. |
 
 ---
 
@@ -28574,6 +29017,307 @@ public readonly memoryLimitMiB: number;
 - *Default:* no container limit
 
 Hard memory limit of the container, in MiB.
+
+---
+
+##### `metrics`<sup>Optional</sup> <a name="metrics" id="tm-cdk-constructs.TmPhpFpmContainerOptions.property.metrics"></a>
+
+```typescript
+public readonly metrics: TmPhpFpmMetricsOptions;
+```
+
+- *Type:* <a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions">TmPhpFpmMetricsOptions</a>
+- *Default:* no metrics
+
+Publishes the pool status (workers, listen queue, memory per worker) as CloudWatch metrics, from a `php-fpm-metrics` container running the same image.
+
+The image needs `php`, `cgi-fcgi` and a `pm.status_path`, like
+tm-php-fpm. The collector's CPU and memory come on top of the other
+containers': leave room for them in the task.
+
+---
+
+### TmPhpFpmDashboardProps <a name="TmPhpFpmDashboardProps" id="tm-cdk-constructs.TmPhpFpmDashboardProps"></a>
+
+#### Initializer <a name="Initializer" id="tm-cdk-constructs.TmPhpFpmDashboardProps.Initializer"></a>
+
+```typescript
+import { TmPhpFpmDashboardProps } from 'tm-cdk-constructs'
+
+const tmPhpFpmDashboardProps: TmPhpFpmDashboardProps = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.dashboardName">dashboardName</a></code> | <code>string</code> | Name of the dashboard. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.defaultInterval">defaultInterval</a></code> | <code>aws-cdk-lib.Duration</code> | Interval duration for metrics. You can specify defaultInterval with the relative time (e.g. cdk.Duration.days(7)). |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.end">end</a></code> | <code>string</code> | The end of the time range to use for each widget on the dashboard when the dashboard loads. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.periodOverride">periodOverride</a></code> | <code>aws-cdk-lib.aws_cloudwatch.PeriodOverride</code> | Use this field to specify the period for the graphs when the dashboard loads. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.start">start</a></code> | <code>string</code> | The start of the time range to use for each widget on the dashboard. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.variables">variables</a></code> | <code>aws-cdk-lib.aws_cloudwatch.IVariable[]</code> | A list of dashboard variables. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.widgets">widgets</a></code> | <code>aws-cdk-lib.aws_cloudwatch.IWidget[][]</code> | Initial set of widgets on the dashboard. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.serviceDimension">serviceDimension</a></code> | <code>string</code> | The value of the `Service` dimension the collector publishes under. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmDashboardProps.property.namespace">namespace</a></code> | <code>string</code> | The CloudWatch namespace of the metrics. |
+
+---
+
+##### `dashboardName`<sup>Optional</sup> <a name="dashboardName" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.dashboardName"></a>
+
+```typescript
+public readonly dashboardName: string;
+```
+
+- *Type:* string
+- *Default:* automatically generated name
+
+Name of the dashboard.
+
+If set, must only contain alphanumerics, dash (-) and underscore (_)
+
+---
+
+##### `defaultInterval`<sup>Optional</sup> <a name="defaultInterval" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.defaultInterval"></a>
+
+```typescript
+public readonly defaultInterval: Duration;
+```
+
+- *Type:* aws-cdk-lib.Duration
+- *Default:* When the dashboard loads, the defaultInterval time will be the default time range.
+
+Interval duration for metrics. You can specify defaultInterval with the relative time (e.g. cdk.Duration.days(7)).
+
+Both properties `defaultInterval` and `start` cannot be set at once.
+
+---
+
+##### `end`<sup>Optional</sup> <a name="end" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.end"></a>
+
+```typescript
+public readonly end: string;
+```
+
+- *Type:* string
+- *Default:* When the dashboard loads, the end date will be the current time.
+
+The end of the time range to use for each widget on the dashboard when the dashboard loads.
+
+If you specify a value for end, you must also specify a value for start.
+Specify an absolute time in the ISO 8601 format. For example, 2018-12-17T06:00:00.000Z.
+
+---
+
+##### `periodOverride`<sup>Optional</sup> <a name="periodOverride" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.periodOverride"></a>
+
+```typescript
+public readonly periodOverride: PeriodOverride;
+```
+
+- *Type:* aws-cdk-lib.aws_cloudwatch.PeriodOverride
+- *Default:* Auto
+
+Use this field to specify the period for the graphs when the dashboard loads.
+
+Specifying `Auto` causes the period of all graphs on the dashboard to automatically adapt to the time range of the dashboard.
+Specifying `Inherit` ensures that the period set for each graph is always obeyed.
+
+---
+
+##### `start`<sup>Optional</sup> <a name="start" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.start"></a>
+
+```typescript
+public readonly start: string;
+```
+
+- *Type:* string
+- *Default:* When the dashboard loads, the start time will be the default time range.
+
+The start of the time range to use for each widget on the dashboard.
+
+You can specify start without specifying end to specify a relative time range that ends with the current time.
+In this case, the value of start must begin with -P, and you can use M, H, D, W and M as abbreviations for
+minutes, hours, days, weeks and months. For example, -PT8H shows the last 8 hours and -P3M shows the last three months.
+You can also use start along with an end field, to specify an absolute time range.
+When specifying an absolute time range, use the ISO 8601 format. For example, 2018-12-17T06:00:00.000Z.
+
+Both properties `defaultInterval` and `start` cannot be set at once.
+
+---
+
+##### `variables`<sup>Optional</sup> <a name="variables" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.variables"></a>
+
+```typescript
+public readonly variables: IVariable[];
+```
+
+- *Type:* aws-cdk-lib.aws_cloudwatch.IVariable[]
+- *Default:* No variables
+
+A list of dashboard variables.
+
+> [https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_dashboard_variables.html#cloudwatch_dashboard_variables_types](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_dashboard_variables.html#cloudwatch_dashboard_variables_types)
+
+---
+
+##### `widgets`<sup>Optional</sup> <a name="widgets" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.widgets"></a>
+
+```typescript
+public readonly widgets: IWidget[][];
+```
+
+- *Type:* aws-cdk-lib.aws_cloudwatch.IWidget[][]
+- *Default:* No widgets
+
+Initial set of widgets on the dashboard.
+
+One array represents a row of widgets.
+
+---
+
+##### `serviceDimension`<sup>Required</sup> <a name="serviceDimension" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.serviceDimension"></a>
+
+```typescript
+public readonly serviceDimension: string;
+```
+
+- *Type:* string
+
+The value of the `Service` dimension the collector publishes under.
+
+---
+
+##### `namespace`<sup>Optional</sup> <a name="namespace" id="tm-cdk-constructs.TmPhpFpmDashboardProps.property.namespace"></a>
+
+```typescript
+public readonly namespace: string;
+```
+
+- *Type:* string
+- *Default:* 'TM/PhpFpm'
+
+The CloudWatch namespace of the metrics.
+
+---
+
+### TmPhpFpmMetricsOptions <a name="TmPhpFpmMetricsOptions" id="tm-cdk-constructs.TmPhpFpmMetricsOptions"></a>
+
+Publishes the php-fpm pool status as CloudWatch metrics, from a small collector container added to the task.
+
+#### Initializer <a name="Initializer" id="tm-cdk-constructs.TmPhpFpmMetricsOptions.Initializer"></a>
+
+```typescript
+import { TmPhpFpmMetricsOptions } from 'tm-cdk-constructs'
+
+const tmPhpFpmMetricsOptions: TmPhpFpmMetricsOptions = { ... }
+```
+
+#### Properties <a name="Properties" id="Properties"></a>
+
+| **Name** | **Type** | **Description** |
+| --- | --- | --- |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions.property.cpu">cpu</a></code> | <code>number</code> | CPU units reserved for the collector container. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions.property.intervalSeconds">intervalSeconds</a></code> | <code>number</code> | Seconds between two reads of the status page. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions.property.maxChildren">maxChildren</a></code> | <code>number</code> | The `pm.max_children` of the pool. The status page doesn't report it, so `PoolUtilization` and `MaxChildren` are only published when it is given. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions.property.memoryLimitMiB">memoryLimitMiB</a></code> | <code>number</code> | Hard memory limit of the collector container, in MiB. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions.property.namespace">namespace</a></code> | <code>string</code> | The CloudWatch namespace of the metrics. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions.property.serviceDimension">serviceDimension</a></code> | <code>string</code> | The value of the `Service` dimension. |
+| <code><a href="#tm-cdk-constructs.TmPhpFpmMetricsOptions.property.statusPath">statusPath</a></code> | <code>string</code> | The `pm.status_path` of the pool. |
+
+---
+
+##### `cpu`<sup>Optional</sup> <a name="cpu" id="tm-cdk-constructs.TmPhpFpmMetricsOptions.property.cpu"></a>
+
+```typescript
+public readonly cpu: number;
+```
+
+- *Type:* number
+- *Default:* 32
+
+CPU units reserved for the collector container.
+
+---
+
+##### `intervalSeconds`<sup>Optional</sup> <a name="intervalSeconds" id="tm-cdk-constructs.TmPhpFpmMetricsOptions.property.intervalSeconds"></a>
+
+```typescript
+public readonly intervalSeconds: number;
+```
+
+- *Type:* number
+- *Default:* 20
+
+Seconds between two reads of the status page.
+
+---
+
+##### `maxChildren`<sup>Optional</sup> <a name="maxChildren" id="tm-cdk-constructs.TmPhpFpmMetricsOptions.property.maxChildren"></a>
+
+```typescript
+public readonly maxChildren: number;
+```
+
+- *Type:* number
+- *Default:* no PoolUtilization metric
+
+The `pm.max_children` of the pool. The status page doesn't report it, so `PoolUtilization` and `MaxChildren` are only published when it is given.
+
+---
+
+##### `memoryLimitMiB`<sup>Optional</sup> <a name="memoryLimitMiB" id="tm-cdk-constructs.TmPhpFpmMetricsOptions.property.memoryLimitMiB"></a>
+
+```typescript
+public readonly memoryLimitMiB: number;
+```
+
+- *Type:* number
+- *Default:* 64
+
+Hard memory limit of the collector container, in MiB.
+
+---
+
+##### `namespace`<sup>Optional</sup> <a name="namespace" id="tm-cdk-constructs.TmPhpFpmMetricsOptions.property.namespace"></a>
+
+```typescript
+public readonly namespace: string;
+```
+
+- *Type:* string
+- *Default:* 'TM/PhpFpm'
+
+The CloudWatch namespace of the metrics.
+
+---
+
+##### `serviceDimension`<sup>Optional</sup> <a name="serviceDimension" id="tm-cdk-constructs.TmPhpFpmMetricsOptions.property.serviceDimension"></a>
+
+```typescript
+public readonly serviceDimension: string;
+```
+
+- *Type:* string
+- *Default:* the stack name
+
+The value of the `Service` dimension.
+
+Every task of the service publishes
+under the same value: `Average` is the average task, `Maximum` the busiest.
+
+---
+
+##### `statusPath`<sup>Optional</sup> <a name="statusPath" id="tm-cdk-constructs.TmPhpFpmMetricsOptions.property.statusPath"></a>
+
+```typescript
+public readonly statusPath: string;
+```
+
+- *Type:* string
+- *Default:* '/fpm-status'
+
+The `pm.status_path` of the pool.
 
 ---
 

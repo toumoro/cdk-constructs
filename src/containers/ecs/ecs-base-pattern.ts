@@ -8,8 +8,10 @@ import * as elbv2 from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import * as events from 'aws-cdk-lib/aws-events';
 import * as events_targets from 'aws-cdk-lib/aws-events-targets';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import * as logs from 'aws-cdk-lib/aws-logs';
 import { Construct } from 'constructs';
 import { TmEcsDeploymentHook } from './ecs-deployment-hook';
+import { PHP_FPM_METRICS_COLLECTOR, PHP_FPM_METRICS_DEFAULTS, TmPhpFpmMetricsOptions } from './php-fpm-metrics';
 import { TmEfsFileSystem } from '../../storage/efs-filesystem';
 
 export interface IIefsVolumes {
@@ -84,6 +86,17 @@ export interface TmPhpFpmContainerOptions {
    * @default - none
    */
   readonly environment?: { [key: string]: string };
+
+  /**
+   * Publishes the pool status (workers, listen queue, memory per worker) as
+   * CloudWatch metrics, from a `php-fpm-metrics` container running the same
+   * image. The image needs `php`, `cgi-fcgi` and a `pm.status_path`, like
+   * tm-php-fpm. The collector's CPU and memory come on top of the other
+   * containers': leave room for them in the task.
+   *
+   * @default - no metrics
+   */
+  readonly metrics?: TmPhpFpmMetricsOptions;
 }
 
 /**
@@ -347,6 +360,12 @@ export class TmApplicationLoadBalancedFargateService extends ecsPatterns.Applica
   public readonly phpFpmContainer?: ecs.ContainerDefinition;
 
   /**
+   * The container publishing the php-fpm pool metrics, when
+   * `phpFpmContainer.metrics` is set.
+   */
+  public readonly phpFpmMetricsContainer?: ecs.ContainerDefinition;
+
+  /**
    * The EFS file systems created for `efsVolumes`.
    */
   public readonly efsFileSystems: efs.FileSystem[];
@@ -433,6 +452,43 @@ export class TmApplicationLoadBalancedFargateService extends ecsPatterns.Applica
         container: this.phpFpmContainer,
         condition: ecs.ContainerDependencyCondition.START,
       });
+
+      if (fpm.metrics) {
+        const metrics = fpm.metrics;
+        this.phpFpmMetricsContainer = taskDefinition.addContainer('PhpFpmMetrics', {
+          containerName: 'php-fpm-metrics',
+          image: ecs.ContainerImage.fromDockerImageAsset(fpmImageAsset),
+          // Never takes the task down, and never delays its stop: an init
+          // process forwards SIGTERM to the collector.
+          essential: false,
+          stopTimeout: cdk.Duration.seconds(5),
+          linuxParameters: new ecs.LinuxParameters(this, 'PhpFpmMetricsLinuxParameters', { initProcessEnabled: true }),
+          cpu: metrics.cpu ?? PHP_FPM_METRICS_DEFAULTS.cpu,
+          memoryLimitMiB: metrics.memoryLimitMiB ?? PHP_FPM_METRICS_DEFAULTS.memoryLimitMiB,
+          entryPoint: ['php', '-r'],
+          command: [PHP_FPM_METRICS_COLLECTOR],
+          environment: {
+            TM_FPM_METRICS_NAMESPACE: metrics.namespace ?? PHP_FPM_METRICS_DEFAULTS.namespace,
+            TM_FPM_METRICS_SERVICE: metrics.serviceDimension ?? cdk.Stack.of(this).stackName,
+            TM_FPM_METRICS_STATUS_PATH: metrics.statusPath ?? PHP_FPM_METRICS_DEFAULTS.statusPath,
+            TM_FPM_METRICS_INTERVAL: String(metrics.intervalSeconds ?? PHP_FPM_METRICS_DEFAULTS.intervalSeconds),
+            TM_FPM_METRICS_TARGET: `127.0.0.1:${fpmPort}`,
+            ...(metrics.maxChildren ? { TM_FPM_METRICS_MAX_CHILDREN: String(metrics.maxChildren) } : {}),
+          },
+          // One embedded metric format line per read: only useful as metrics.
+          logging: ecs.LogDrivers.awsLogs({
+            streamPrefix: 'php-fpm-metrics',
+            logGroup: new logs.LogGroup(this, 'PhpFpmMetricsLogGroup', {
+              retention: logs.RetentionDays.ONE_WEEK,
+              removalPolicy: cdk.RemovalPolicy.DESTROY,
+            }),
+          }),
+        });
+        this.phpFpmMetricsContainer.addContainerDependencies({
+          container: this.phpFpmContainer,
+          condition: ecs.ContainerDependencyCondition.START,
+        });
+      }
     }
     const containers = this.phpFpmContainer ? [webContainer, this.phpFpmContainer] : [webContainer];
 

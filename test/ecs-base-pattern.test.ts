@@ -384,6 +384,53 @@ test('phpFpmContainer adds a php-fpm container sharing the volumes', () => {
   });
 });
 
+test('phpFpmContainer.metrics adds a non-essential collector that publishes the pool status', () => {
+  const app = new cdk.App();
+  const stack = new cdk.Stack(app, 'TestStack');
+  const vpc = new ec2.Vpc(stack, 'Vpc', { maxAzs: 2 });
+
+  const service = new TmApplicationLoadBalancedFargateService(stack, 'Service', {
+    vpc,
+    buildContextPath,
+    buildDockerfile: 'Dockerfile',
+    protocol: elbv2.ApplicationProtocol.HTTP,
+    phpFpmContainer: { buildContextPath, buildDockerfile: 'Dockerfile', metrics: { maxChildren: 20 } },
+    efsVolumes: [{ name: 'assets', path: '/var/www/public/typo3temp/assets' }],
+  });
+
+  expect(service.phpFpmMetricsContainer?.containerName).toBe('php-fpm-metrics');
+  const template = Template.fromStack(stack);
+  template.hasResourceProperties('AWS::ECS::TaskDefinition', {
+    ContainerDefinitions: [
+      Match.objectLike({ Name: 'web' }),
+      Match.objectLike({ Name: 'php-fpm' }),
+      Match.objectLike({
+        Name: 'php-fpm-metrics',
+        Essential: false,
+        Cpu: 32,
+        Memory: 64,
+        StopTimeout: 5,
+        LinuxParameters: { InitProcessEnabled: true },
+        EntryPoint: ['php', '-r'],
+        Command: [Match.stringLikeRegexp('cgi-fcgi -bind -connect')],
+        DependsOn: [{ ContainerName: 'php-fpm', Condition: 'START' }],
+        Environment: [
+          { Name: 'TM_FPM_METRICS_NAMESPACE', Value: 'TM/PhpFpm' },
+          { Name: 'TM_FPM_METRICS_SERVICE', Value: 'TestStack' },
+          { Name: 'TM_FPM_METRICS_STATUS_PATH', Value: '/fpm-status' },
+          { Name: 'TM_FPM_METRICS_INTERVAL', Value: '20' },
+          { Name: 'TM_FPM_METRICS_TARGET', Value: '127.0.0.1:9000' },
+          { Name: 'TM_FPM_METRICS_MAX_CHILDREN', Value: '20' },
+        ],
+        // Neither the application's volumes nor its secrets.
+        MountPoints: Match.absent(),
+        Secrets: Match.absent(),
+      }),
+    ],
+  });
+  template.hasResourceProperties('AWS::Logs::LogGroup', { RetentionInDays: 7 });
+});
+
 test('without phpFpmContainer the task keeps a single web container', () => {
   const app = new cdk.App();
   const stack = new cdk.Stack(app, 'TestStack');

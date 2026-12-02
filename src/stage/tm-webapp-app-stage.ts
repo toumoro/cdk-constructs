@@ -286,6 +286,9 @@ export class TmWebappAppStage extends cdk.Stage {
       scheduledTasksCommand: params.ecs.scheduledTasksCommand,
       deploymentHookCommand: params.ecs.deploymentHookCommand,
       fixEfsAssetsOwnership: params.ecs.fixEfsAssetsOwnership,
+      phpFpmMetrics: params.ecs.phpFpmMetrics,
+      phpFpmRamPerWorkerMb: params.ecs.phpFpmRamPerWorkerMb,
+      phpFpmReservedRamMb: params.ecs.phpFpmReservedRamMb,
       efsAutomaticBackups: params.backup?.efsAutomaticBackups,
     });
     this.ecsStack.addStackDependency(this.rdsStack);

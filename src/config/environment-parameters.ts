@@ -343,6 +343,34 @@ export interface EcsSettings {
   readonly tasksInPrivateSubnets?: boolean;
 
   /**
+   * Publishes the php-fpm pool status as CloudWatch metrics (namespace
+   * `TM/PhpFpm`, dimension `Service` = the ECS stack name) from a small
+   * `php-fpm-metrics` container, and creates a dashboard. The collector's CPU
+   * and memory are taken from the php-fpm container's share. Ignored by the
+   * SINGLE topology.
+   *
+   * @default false
+   */
+  readonly phpFpmMetrics?: boolean;
+
+  /**
+   * Memory budgeted per php-fpm worker, in MB: tm-php-fpm divides the
+   * container memory, minus the reserve, by this value to get
+   * `pm.max_children` (`TM_PHP_FPM_RAM_PER_WORKER_MB`).
+   *
+   * @default - the image default (30)
+   */
+  readonly phpFpmRamPerWorkerMb?: number;
+
+  /**
+   * Memory kept out of the worker budget, in MB, for the php-fpm master and
+   * OPcache (`TM_PHP_FPM_RESERVED_RAM`).
+   *
+   * @default - the image default (150)
+   */
+  readonly phpFpmReservedRamMb?: number;
+
+  /**
    * Health check of the load balancer target group (and of the VPC origin
    * bridge's, when present). Only the fields set here change; a target group
    * without this setting keeps the ELB defaults as before.

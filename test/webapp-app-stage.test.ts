@@ -317,6 +317,67 @@ describe('TmWebappAppStage, options', () => {
     });
   });
 
+  test('default publishes no php-fpm metrics', () => {
+    const template = Template.fromStack(synthStage(greenfield).ecsStack);
+    template.resourceCountIs('AWS::CloudWatch::Dashboard', 0);
+    const containers = Object.values(template.findResources('AWS::ECS::TaskDefinition'))[0].Properties.ContainerDefinitions;
+    expect(containers.map((container: any) => container.Name)).toEqual(['web', 'php-fpm']);
+  });
+
+  test('ecs.phpFpmMetrics carves the collector out of php-fpm and tells it the pool size', () => {
+    const ecsStack = synthStage({ ...greenfield, ecs: { ...greenfield.ecs, phpFpmMetrics: true } }).ecsStack;
+    const template = Template.fromStack(ecsStack);
+    template.hasResourceProperties('AWS::ECS::TaskDefinition', {
+      Cpu: '1024',
+      Memory: '2048',
+      ContainerDefinitions: [
+        Match.objectLike({ Name: 'web', Cpu: 256, Memory: 409 }),
+        Match.objectLike({
+          Name: 'php-fpm',
+          Cpu: 736,
+          Memory: 1575,
+          Environment: Match.arrayWith([{ Name: 'TM_PHP_FPM_TOTAL_RAM_MB', Value: '1575' }]),
+        }),
+        Match.objectLike({
+          Name: 'php-fpm-metrics',
+          Cpu: 32,
+          Memory: 64,
+          Environment: Match.arrayWith([
+            { Name: 'TM_FPM_METRICS_SERVICE', Value: ecsStack.stackName },
+            // (1575 - 150) / 30, like tm-php-fpm's configure.sh.
+            { Name: 'TM_FPM_METRICS_MAX_CHILDREN', Value: '47' },
+          ]),
+        }),
+      ],
+    });
+    template.hasResourceProperties('AWS::CloudWatch::Dashboard', { DashboardName: `PhpFpm-${ecsStack.stackName}` });
+  });
+
+  test('ecs.phpFpmRamPerWorkerMb and phpFpmReservedRamMb size the pool, and the collector follows', () => {
+    const template = Template.fromStack(synthStage({
+      ...greenfield,
+      ecs: { ...greenfield.ecs, phpFpmMetrics: true, phpFpmRamPerWorkerMb: 64, phpFpmReservedRamMb: 300 },
+    }).ecsStack);
+    template.hasResourceProperties('AWS::ECS::TaskDefinition', {
+      ContainerDefinitions: [
+        Match.objectLike({ Name: 'web' }),
+        Match.objectLike({
+          Name: 'php-fpm',
+          Environment: Match.arrayWith([
+            { Name: 'TM_PHP_FPM_TOTAL_RAM_MB', Value: '1575' },
+            { Name: 'TM_PHP_FPM_RAM_PER_WORKER_MB', Value: '64' },
+            { Name: 'TM_PHP_FPM_RESERVED_RAM', Value: '300' },
+          ]),
+        }),
+        Match.objectLike({
+          Name: 'php-fpm-metrics',
+          // (1575 - 300) / 64
+          Environment: Match.arrayWith([{ Name: 'TM_FPM_METRICS_MAX_CHILDREN', Value: '19' }]),
+        }),
+      ],
+    });
+  });
+
   test('EFS FAL mounts the FAL directories and has no content bucket', () => {
     const stage = synthStage({
       ...greenfield,
